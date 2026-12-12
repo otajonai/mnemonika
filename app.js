@@ -15,7 +15,13 @@ const inTG = !!(tg && tg.initData);
 if (inTG) { try { tg.ready(); tg.expand(); } catch (e) {} }
 const cloudOK = inTG && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9');
 /* Ruxsat ro'yxati (access.js). Telegram ichida begona foydalanuvchiga qulf ekrani. */
-const tgUser = inTG && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+const APP_VER = 7;
+function readTgUser() {
+  if (!inTG) return null;
+  if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) return tg.initDataUnsafe.user;
+  try { const u = new URLSearchParams(tg.initData).get('user'); return u ? JSON.parse(u) : null; } catch (e) { return null; }
+}
+const tgUser = readTgUser();
 const ALLOWED = (window.ALLOWED_IDS || []).map(Number);
 const LOCKED = ALLOWED.length > 0 && inTG && !(tgUser && ALLOWED.includes(Number(tgUser.id)));
 
@@ -1102,7 +1108,8 @@ function renderSettings() {
   </div>
   <div class="card">
     <h3 style="margin-top:0">Ma'lumot</h3>
-    ${tgUser ? `<p class="small">Telegram ID: <b>${esc(tgUser.id)}</b> <span class="muted">(ruxsat ro'yxati uchun)</span></p>` : ''}
+    <p class="small">Telegram ID: ${tgUser ? `<b id="tgid">${esc(tgUser.id)}</b> <button class="btn soft small" id="cpid" style="display:inline-block;width:auto;padding:4px 10px">📋 Nusxalash</button>` : `<span class="muted">${inTG ? 'Telegram bermadi — botdagi menyu tugmasi orqali oching' : 'faqat Telegram ichida ko\'rinadi'}</span>`}</p>
+    <p class="small muted">Versiya: ${APP_VER}</p>
     <p class="small muted">So'z to'plami: ${PACK.length} ta eng ko'p ishlatiladigan so'z. Boshlangan sana: ${new Date(S.startTs).toLocaleDateString()}.<br>Klaviatura: Space = javob, 1–4 = baho, Enter = tekshirish.</p>
     <button class="btn ghost small" id="intro">Kirish qo'llanmasini qayta ko'rish</button>
     <button class="btn danger small" id="reset" style="margin-left:6px">Hammasini o'chirish</button>
@@ -1121,6 +1128,11 @@ function renderSettings() {
   bind('ygAuto', el => st.ygAuto = el.checked);
   const test = $('#test'); if (test) test.onclick = () => speak('Hello! Remember: practice makes perfect.');
   $('#testw').onclick = () => sayWord('beautiful');
+  if ($('#cpid')) $('#cpid').onclick = async () => {
+    const t = String(tgUser.id);
+    try { await navigator.clipboard.writeText(t); } catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    toast('ID nusxalandi');
+  };
   $('#exf').onclick = () => {
     S.lastBackup = Date.now(); save();
     const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
