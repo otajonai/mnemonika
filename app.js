@@ -15,7 +15,7 @@ const inTG = !!(tg && tg.initData);
 if (inTG) { try { tg.ready(); tg.expand(); } catch (e) {} }
 const cloudOK = inTG && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9');
 /* Ruxsat ro'yxati (access.js). Telegram ichida begona foydalanuvchiga qulf ekrani. */
-const APP_VER = 7;
+const APP_VER = 9;
 function readTgUser() {
   if (!inTG) return null;
   if (tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) return tg.initDataUnsafe.user;
@@ -620,14 +620,14 @@ function renderLearn() {
 function givenBox(w, func) {
   if (func) return `<div class="kw"><div class="lab">Yordamchi so'z</div><p>${fmtStory(storyOf(w) || 'Bu so\'zga kalit kerak emas: misol orqali eslab qoling.')}</p></div>`;
   return `<div class="kw"><div class="lab">🔑 Kalit so'z</div><div class="key">${esc(kwOf(w))}</div><p>${fmtStory(storyOf(w))}</p>
-    <div class="small muted" style="margin-top:8px">Ko'zni yuming va sahnani <b>ko'ring</b>. So'zni ovoz chiqarib ayting.</div>
+    <div class="small muted" style="margin-top:8px">Ko'zni yuming: sahnani <b>harakatda</b> ko'ring, <b>ovozini</b> eshiting, <b>his qiling</b> (og'riq, kulgi, qo'rquv). So'zni ovoz chiqarib ayting.</div>
     <a href="#" class="small" id="mykw">✏️ O'z kalitimni yozaman</a></div>`;
 }
 function ownBox(w) {
   return `<div class="kw"><div class="lab">🧠 Kalitni o'zingiz toping</div>
     <ol class="small" style="margin:4px 0 10px;padding-left:18px"><li>So'zni eshiting va ovoz chiqarib ayting.</li><li>Tovushiga o'xshash o'zbekcha so'z toping (to'liq qofiya shart emas).</li><li>Kalit va ma'noni <b>bitta kadrda</b> uchrashtiring.</li></ol>
     <input class="field" id="okw" placeholder="Kalit so'z (masalan: palov)" autocomplete="off">
-    <textarea class="field" id="ost" style="margin-top:8px" placeholder="Sahna: kalit + ma'no bitta kadrda"></textarea>
+    <textarea class="field" id="ost" style="margin-top:8px" placeholder="Kalit ma'noga TO'QNASHSIN: harakat → oqibat → his. Masalan: tuxum tushib, boshingizda sindi!"></textarea>
     <button class="btn soft" id="cmp" style="margin-top:10px">Taklif bilan solishtirish</button>
     <div id="sugg"></div></div>`;
 }
@@ -957,7 +957,7 @@ function addWordSheet() {
     <label class="set">Ma'nosi (o'zbekcha) *</label><input class="field" id="a2" placeholder="choynak">
     <label class="set">Talaffuzi</label><input class="field" id="a3" placeholder="KE-təl">
     <label class="set">Kalit so'z</label><input class="field" id="a4" placeholder="katta">
-    <label class="set">Sahna (kalit + ma'no bitta kadrda)</label><textarea class="field" id="a5" placeholder="Shahar o'rtasida KATTA choynak qaynab turibdi"></textarea>
+    <label class="set">Sahna: harakat → oqibat → his</label><textarea class="field" id="a5" placeholder="KATTA choynak qaynab, qopqog'i otilib peshonangizga urildi!"></textarea>
     <label class="set">Misol gap</label><input class="field" id="a6" placeholder="The kettle is hot. — Choynak issiq.">
     <div class="row" style="margin-top:14px"><button class="btn" id="ok">Qo'shish</button><button class="btn ghost" id="no">Bekor</button></div>`);
   $('#no', el).onclick = () => el.remove();
@@ -1036,6 +1036,15 @@ function renderScience() {
       <li>Gapda ishlatish → misol gaplar, 🔊 eshitish, o'z so'zlaringiz</li>
     </ol>
     <p class="small muted">Bu 7 qadam ilmga mos. Oshirib aytilgan joylari raqamlarda: "6–7 takrorlash = 10–15 yil" va "kuniga 1000+ so'z" tadqiqotlarda tasdiqlanmagan.</p>
+  </div>
+  <div class="card sci">
+    <h3 style="margin-top:0">Kuchli sahna formulasi</h3>
+    <p>Har bir sahna 4 qoidaga qurilgan:</p>
+    <p>1) <b>Kalit va ma'no to'qnashadi</b>: ular yonma-yon turmaydi, biri ikkinchisiga ta'sir qiladi. Bir-biriga ta'sir qilayotgan tasvirlar alohida tasvirlarga qaraganda ancha yaxshi eslanadi (Bower, 1970).<br>
+    2) <b>Harakat → oqibat</b>: nimadir sodir bo'ladi va natija beradi (tuxum tushadi → sinadi).<br>
+    3) <b>His-tuyg'u</b>: og'riq, kulgi, qo'rquv, hid, ovoz. Hayajon xotirani mustahkamlaydi (McGaugh, 2004), kulgili narsa yaxshiroq eslanadi (Schmidt, 1994).<br>
+    4) <b>Siz sahnaning ichidasiz</b>: o'zingizga bog'langan narsa yaxshiroq eslanadi (Symons va Johnson, 1997).</p>
+    <p class="small muted">Halol cheklov: g'alati yoki kulgili sahna faqat oddiylari orasida ajralib tursa foyda beradi (McDaniel va Einstein, 1986). Asosiy kuchni baribir qaramasdan eslash va takrorlash beradi. O'z sahnangiz kuchliroq tuyulsa, "✏️ O'z kalitimni yozaman" orqali almashtiring.</p>
   </div>
   <div class="card sci">
     <h3 style="margin-top:0">So'zlar qaysi tartibda va nega</h3>
