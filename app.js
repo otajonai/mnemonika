@@ -60,6 +60,12 @@ function parseWords() {
   return out;
 }
 const PACK = parseWords();
+/* Chastota tartibi (words/rank.js, NGSL 1.2 + NGSL-Spoken 1.2). Avval jonli nutqda ko'p uchraydigan so'zlar. */
+const WRANK = window.WRANK || {};
+const LEMMA = { children: 'child', parents: 'parent', teeth: 'tooth' };
+const rankOf = w => { const k = w.en.split('/')[0].trim().toLowerCase(); return WRANK[k] ?? WRANK[LEMMA[k]] ?? 5000; };
+const rankLabel = w => { const r = rankOf(w); return r < 1000 ? `jonli nutqdagi eng kerakli 721 so'zdan #${r}` : r < 5000 ? `NGSL #${r - 1000}` : 'NGSL ro\'yxatidan tashqari (mavzu so\'zi)'; };
+const PACK_ORDER = PACK.slice().sort((a, b) => rankOf(a) - rankOf(b) || a.n - b.n);
 let WMAP = new Map();
 function rebuildMap() { WMAP = new Map(); PACK.forEach(w => WMAP.set(w.id, w)); (S.custom || []).forEach(w => WMAP.set(w.id, w)); }
 const word = id => WMAP.get(id);
@@ -194,7 +200,7 @@ const LEECH = 4; // 4 marta unutilgan so'z — kalitni yangilash kerak
 function isLearned(id) { return !!S.cards[id + '|r']; }
 function nextNewWords(n, exclude = new Set()) {
   const out = [];
-  const pool = [...(S.custom || []), ...PACK];
+  const pool = [...(S.custom || []), ...PACK_ORDER];
   for (const w of pool) {
     if (out.length >= n) break;
     if (isLearned(w.id) || S.known[w.id] || exclude.has(w.id)) continue;
@@ -908,6 +914,7 @@ function wordSheet(id) {
   const el = sheet(`
     <div class="row"><div class="grow"><div class="word" style="font-size:32px">${esc(w.en)}</div>${w.pron ? `<div class="pron">[${esc(w.pron)}]</div>` : ''}</div>${spBtn(enMain(w))}</div>
     <div class="meaning">${esc(w.uz)}</div>
+    ${String(id).startsWith('c:') ? '' : `<div class="small muted" style="margin-top:4px">📊 ${rankLabel(w)}</div>`}
     <div style="margin-top:8px">${ygBtn(enMain(w))}</div>
     ${isFunc(w) ? `<div class="kw"><p style="margin:0">${fmtStory(storyOf(w))}</p></div>` : `<div class="kw"><div class="lab">🔑 Kalit</div><div class="key">${esc(kwOf(w))}</div><p>${fmtStory(storyOf(w))}</p>${S.mine[id] ? '<div class="small muted">(sizning kalitingiz)</div>' : ''}</div>`}
     ${w.ex ? `<div class="ex"><div class="t">${esc(exEn)}${exUz ? `<i>${esc(exUz)}</i>` : ''}</div>${spSent(exEn)}</div>` : ''}
@@ -976,6 +983,7 @@ const SRC = {
   schmitt: 'https://www.lextutor.ca/cover/papers/schmitt_cobb_etal_2015.pdf',
   fsrs: 'https://docs.ankiweb.net/faqs/what-spaced-repetition-algorithm',
   bench: 'https://expertium.github.io/Benchmark.html',
+  ngsl: 'https://www.newgeneralservicelist.com/new-general-service-list',
 };
 const L_ = (k, t) => `<a href="#" data-link="${SRC[k]}">${t}</a>`;
 function renderScience() {
@@ -1022,6 +1030,11 @@ function renderScience() {
       <li>Gapda ishlatish → misol gaplar, 🔊 eshitish, o'z so'zlaringiz</li>
     </ol>
     <p class="small muted">Bu 7 qadam ilmga mos. Oshirib aytilgan joylari raqamlarda: "6–7 takrorlash = 10–15 yil" va "kuniga 1000+ so'z" tadqiqotlarda tasdiqlanmagan.</p>
+  </div>
+  <div class="card sci">
+    <h3 style="margin-top:0">So'zlar qaysi tartibda va nega</h3>
+    <p>Yangi so'zlar <b>chastota</b> bo'yicha beriladi: avval tayyorlanmagan jonli nutqning ~90% ini qamraydigan 721 so'z (<b>NGSL-Spoken 1.2</b>), keyin oddiy matnlarning ~92% ini qamraydigan 2809 so'z (<b>NGSL 1.2</b>, 2023). Har so'z oynasida uning o'rni ko'rsatilgan.</p>
+    <p class="small muted">Manba: Browne, C., Culligan, B., Phillips, J. <i>The New General Service List</i> va <i>NGSL-Spoken</i>, ${L_('ngsl', 'newgeneralservicelist.com')}, CC BY-SA 4.0. Tarjimalar, talaffuz yozuvlari va kalit so'zlar shu ilova uchun yozilgan.</p>
   </div>
   <div class="card sci">
     <h3 style="margin-top:0">Mashhur ilovalardan nima olindi</h3>

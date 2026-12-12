@@ -1,7 +1,7 @@
 /* Offline ishlash: avval internetdan, bo'lmasa keshdan */
-const C = 'mnemo-v1';
+const C = 'mnemo-v2';
 const FILES = ['./', 'index.html', 'app.js', 'manifest.json', 'icon.svg',
-  'words/p1.js', 'words/p2.js', 'words/p3.js', 'words/p4.js', 'words/p5.js', 'access.js'];
+  'words/p1.js', 'words/p2.js', 'words/p3.js', 'words/p4.js', 'words/p5.js', 'access.js', 'words/rank.js'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
