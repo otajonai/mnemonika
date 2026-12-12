@@ -1,0 +1,9 @@
+{
+  "name": "Mnemonika — inglizcha so'zlar",
+  "short_name": "Mnemonika",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f1ec",
+  "theme_color": "#2f6f4f",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
