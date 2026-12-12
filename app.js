@@ -14,6 +14,10 @@ const tg = (window.Telegram && window.Telegram.WebApp) || null;
 const inTG = !!(tg && tg.initData);
 if (inTG) { try { tg.ready(); tg.expand(); } catch (e) {} }
 const cloudOK = inTG && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9');
+/* Ruxsat ro'yxati (access.js). Telegram ichida begona foydalanuvchiga qulf ekrani. */
+const tgUser = inTG && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+const ALLOWED = (window.ALLOWED_IDS || []).map(Number);
+const LOCKED = ALLOWED.length > 0 && inTG && !(tgUser && ALLOWED.includes(Number(tgUser.id)));
 
 function haptic(t) {
   try {
@@ -442,6 +446,12 @@ function renderHome() {
       <div class="small muted" style="margin-top:6px">Oxirgi 7 kunda o'rganilgan yangi so'zlar</div>
     </div>
     <p class="small muted center">Bir so'zga: <b>tovush → kalit → bitta kadr → qaramasdan eslash</b></p>`;
+  // So'zlar tugashi haqida ogohlantirish
+  const left = nextNewWords(40).length;
+  if (left < 40) {
+    app.insertAdjacentHTML('afterbegin', `<div class="card" style="border:1.5px solid var(--easy)"><b>📦 Yangi so'zlar tugayapti: ${left} ta qoldi</b>
+      <p class="small muted" style="margin:6px 0 0">Keyingi so'z to'plamini so'rang yoki Lug'at → "+ So'z qo'shish" orqali o'zingiz qo'shing.</p></div>`);
+  }
   // Zaxira eslatmasi: 20+ so'z bo'lsa va oxirgi nusxadan 7 kun o'tgan bo'lsa
   if (learned >= 20 && Date.now() - (S.lastBackup || S.startTs) > 7 * DAY) {
     app.insertAdjacentHTML('afterbegin', `<div class="card" style="border:1.5px solid var(--hard)"><b>💾 Zaxira nusxa vaqti keldi</b>
@@ -1079,6 +1089,7 @@ function renderSettings() {
   </div>
   <div class="card">
     <h3 style="margin-top:0">Ma'lumot</h3>
+    ${tgUser ? `<p class="small">Telegram ID: <b>${esc(tgUser.id)}</b> <span class="muted">(ruxsat ro'yxati uchun)</span></p>` : ''}
     <p class="small muted">So'z to'plami: ${PACK.length} ta eng ko'p ishlatiladigan so'z. Boshlangan sana: ${new Date(S.startTs).toLocaleDateString()}.<br>Klaviatura: Space = javob, 1–4 = baho, Enter = tekshirish.</p>
     <button class="btn ghost small" id="intro">Kirish qo'llanmasini qayta ko'rish</button>
     <button class="btn danger small" id="reset" style="margin-left:6px">Hammasini o'chirish</button>
@@ -1136,6 +1147,13 @@ async function importState(txt) {
 }
 
 /* ---------------- Ishga tushirish ---------------- */
+if (LOCKED) {
+  $('#tabs').style.display = 'none';
+  app.innerHTML = `<div class="card center" style="margin-top:40px"><div style="font-size:48px">🔒</div><h1>Shaxsiy ilova</h1>
+    <p class="muted">Bu ilova faqat taklif qilingan foydalanuvchilar uchun. Kirish uchun egasiga quyidagi ID'ni yuboring:</p>
+    <p style="font-size:22px;font-weight:700">${esc(tgUser ? tgUser.id : '—')}</p></div>`;
+  throw new Error('locked');
+}
 route('home');
 cloudLoad();
 // Brauzerdan saytning xotirasini o'zicha tozalamaslikni so'raymiz (Chrome/Edge/Firefox)
